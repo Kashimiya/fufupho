@@ -1,0 +1,6 @@
+interface:
+  display_name: "fufupho"
+  short_description: "原片自然修图，按蒙版做局部调整、批量调色与逐像素验收"
+  default_prompt: "用 $fufupho 按我的要求自然修图，保护文字和指定区域，输出原尺寸成片及前后对照。"
+  icon_small: "./assets/icon.png"
+  icon_large: "./assets/pho.png"

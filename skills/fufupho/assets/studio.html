@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>fufupho</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101918;
+        --ink: #faf8ed;
+        --light: #acc1ba;
+        --line: #354542;
+        --green: #9fe2c6;
+        --hot: #ff987f;
+        --panel: #1a2825;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.55 system-ui,
+          'Microsoft Yahei',
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 1500px;
+        margin: auto;
+        padding: 18px clamp(12px, 3.8vw, 50px) 26px;
+      }
+      header,
+      .bar,
+      .tools,
+      .options,
+      .brand,
+      .stats,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      .row,
+      .bar {
+        justify-content: space-between;
+      }
+      header {
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        gap: 12px;
+      }
+      .brand img {
+        width: 46px;
+        height: 46px;
+        background: #fff2ce;
+        border-radius: 14px;
+        padding: 2px;
+      }
+      strong {
+        font-size: 24px;
+        line-height: 1.15;
+        letter-spacing: -0.8px;
+        font-weight: 720;
+      }
+      h1 {
+        font-size: 16px;
+        font-weight: 550;
+        color: var(--light);
+        margin: 0 0 0 5px;
+        border-left: 1px solid var(--line);
+        padding-left: 16px;
+      }
+      #size,
+      .mono {
+        font:
+          13px ui-monospace,
+          Consolas,
+          monospace;
+        color: var(--light);
+      }
+      .bar {
+        margin: 14px 0;
+      }
+      .tools,
+      .options {
+        gap: 6px;
+      }
+      button,
+      select {
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--ink);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 13px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button:not(:disabled):hover,
+      button:focus-visible {
+        border-color: var(--green);
+      }
+      button[aria-pressed='true'],
+      button.primary {
+        background: var(--green);
+        border-color: var(--green);
+        color: #112e25;
+      }
+      button.danger[aria-pressed='true'] {
+        background: var(--hot);
+        border-color: var(--hot);
+        color: #34180e;
+      }
+      #lang {
+        font-size: 13px;
+        padding: 6px 10px;
+      }
+      select {
+        background: var(--panel);
+      }
+      input {
+        accent-color: var(--green);
+        cursor: pointer;
+      }
+      input[type='range'] {
+        width: 108px;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+      }
+      #viewport {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        height: clamp(335px, 61vh, 820px);
+        border: 1px solid var(--line);
+        background: #0a100f;
+        border-radius: 12px;
+        isolation: isolate;
+      }
+      #stage {
+        position: absolute;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        cursor: crosshair;
+        background: #101918;
+        transform-origin: 0 0;
+      }
+      #stage img,
+      #overlay,
+      #split {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        user-select: none;
+        pointer-events: none;
+      }
+      #overlay {
+        opacity: 0.62;
+      }
+      #split {
+        border-left: 2px solid #fff;
+        filter: drop-shadow(0 1px 3px #010a0980);
+        width: 0;
+      }
+      #split:after {
+        content: '‹  ›';
+        white-space: pre;
+        position: absolute;
+        top: 50%;
+        left: -1px;
+        transform: translate(-50%, -50%);
+        width: 34px;
+        height: 34px;
+        text-align: center;
+        background: #fff9ec;
+        border-radius: 50%;
+        font: 650 19px/32px system-ui;
+        color: #162a23;
+      }
+      #stage.slide {
+        cursor: ew-resize;
+      }
+      #stage.pan {
+        cursor: grab;
+      }
+      #stage.pan:active {
+        cursor: grabbing;
+      }
+      #stage[hidden],
+      #stage [hidden],
+      [hidden] {
+        display: none !important;
+      }
+      #tags {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      .tag {
+        background: #0d1413d9;
+        padding: 3px 10px;
+        font-size: 13px;
+        color: white;
+        border-radius: 6px;
+      }
+      #toolsRow {
+        gap: 7px;
+      }
+      .row {
+        margin: 10px 0;
+      }
+      #help {
+        color: var(--light);
+        max-width: 86ch;
+        font-size: 14px;
+      }
+      .stats {
+        gap: 18px;
+        padding: 12px 0 0;
+        margin-top: 15px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--light);
+      }
+      .stats b {
+        display: inline-block;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        margin-left: 7px;
+      }
+      #status {
+        color: var(--green);
+      }
+      #status.warn {
+        color: var(--hot);
+      }
+      #note {
+        font-size: 13px;
+        color: var(--light);
+        margin-top: 10px;
+      }
+      #range {
+        width: clamp(120px, 21vw, 270px);
+      }
+      @media (max-width: 720px) {
+        main {
+          padding: 12px;
+        }
+        header {
+          gap: 6px;
+        }
+        .brand {
+          gap: 8px;
+        }
+        .brand img {
+          width: 36px;
+          height: 36px;
+        }
+        h1 {
+          font-size: 14px;
+          padding-left: 10px;
+          margin: 0;
+        }
+        strong {
+          font-size: 21px;
+        }
+        button,
+        select {
+          font-size: 13px;
+          padding: 7px 9px;
+        }
+        .bar {
+          margin: 10px 0;
+        }
+        .stats {
+          gap: 10px;
+        }
+        #viewport {
+          height: 49vh;
+        }
+        #size {
+          font-size: 11px;
+        }
+        .options {
+          gap: 4px;
+        }
+        .stats {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <img id="bowl" alt="" /><strong>fufupho</strong>
+          <h1 id="title"></h1>
+        </div>
+        <div class="tools"><span id="size"></span><button id="lang">English</button></div>
+      </header>
+      <div class="bar">
+        <div class="tools" id="toolsRow"></div>
+        <div class="tools">
+          <button id="focus" hidden></button>
+          <button id="out" aria-label="Zoom out">−</button><button id="fit"></button
+          ><button id="in" aria-label="Zoom in">+</button>
+          <button id="pan"></button>
+        </div>
+      </div>
+      <div id="viewport">
+        <div id="stage" hidden>
+          <img id="after" alt="" /><img id="before" alt="" /><canvas id="overlay"></canvas>
+          <div id="split"></div>
+        </div>
+        <div id="tags"><span class="tag"></span><span class="tag"></span></div>
+      </div>
+      <div class="row">
+        <div id="options" class="options"></div>
+        <div id="actions" class="tools"></div>
+      </div>
+      <div class="row">
+        <div id="help"></div>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div id="note"></div>
+    </main>
+    <script>
+      'use strict';
+      const data = /*FUFUPHO_DATA*/ null;
+      const sel = data.mode === 'select';
+      const $ = (id) => document.getElementById(id);
+      const el = (tag, parent) => parent.appendChild(document.createElement(tag));
+      const src = data.src,
+        canvas = $('overlay'),
+        ctx = canvas.getContext('2d'),
+        stage = $('stage'),
+        view = $('viewport');
+      const w = src.width,
+        h = src.height;
+      let cn = !navigator.language.toLowerCase().startsWith('en');
+      let mode = sel ? 'edit' : 'slide',
+        shape = 'ellipse',
+        scope = 'local',
+        text = 'unknown';
+      let zoom = 1,
+        tx = 0,
+        ty = 0,
+        panning = false,
+        box = null,
+        which = 0,
+        radius = 18,
+        percent = 50,
+        drag = null,
+        active = null;
+      let strokes = [],
+        redo = [],
+        epoch = 0;
+      const tr = (z, e) => (cn ? z : e);
+      const restrict = (t, lo, hi) => Math.max(lo, Math.min(hi, t));
+      const pretty = (x) => x.toLocaleString('en-US');
+      $('bowl').src = data.logo;
+      $('size').textContent = w + ' × ' + h + ' px';
+      function btn(parent, title, fn, pressed, id) {
+        const b = el('button', parent);
+        b.textContent = title;
+        b.onclick = fn;
+        if (pressed !== null) b.setAttribute('aria-pressed', pressed);
+        if (id) b.id = id;
+        return b;
+      }
+      function stat(name, value) {
+        const line = el('span', $('stats'));
+        line.textContent = name;
+        el('b', line).textContent = value;
+      }
+      function stats() {
+        $('stats').replaceChildren();
+        if (sel) {
+          stat(tr('修改笔画', 'Edit shapes'), strokes.filter((v) => v.mode === 'edit').length);
+          stat(tr('保护笔画', 'Protected shapes'), strokes.filter((v) => v.mode === 'lock').length);
+          stat(tr('当前倍率', 'Zoom'), Math.round(zoom * 100) + '%');
+          $('undo').disabled = !strokes.length;
+          $('redo').disabled = !redo.length;
+        } else {
+          const a = data.audit;
+          stat(tr('变化像素', 'Changed pixels'), pretty(a.changed));
+          stat(tr('范围外变化', 'Outside scope'), pretty(a.outsideChanged));
+          stat(tr('保护区变化', 'Protected changes'), pretty(a.protectedChanged));
+          stat(tr('透明度变化', 'Alpha changes'), pretty(a.alphaChanged));
+          stat(tr('边缘强变化', 'Strong edge changes'), pretty(a.highBoundary));
+          stat(tr('新增高光剪切', 'New highlight clips'), pretty(a.newWhite));
+          stat(tr('新增暗部剪切', 'New shadow clips'), pretty(a.newBlack));
+        }
+      }
+      function controls() {
+        document.documentElement.lang = cn ? 'zh-CN' : 'en';
+        $('title').textContent = sel
+          ? tr('标注修改与保护范围', 'Mark editable and protected areas')
+          : tr('修图验收', 'Review edits');
+        document.title = 'fufupho · ' + $('title').textContent;
+        $('lang').textContent = tr('English', '中文');
+        $('fit').textContent = tr('适应画面', 'Fit');
+        $('pan').textContent = tr('移动', 'Pan');
+        $('pan').setAttribute('aria-pressed', panning);
+        $('focus').hidden = sel || data.panels.length === 1;
+        $('focus').textContent = which ? tr('全图', 'Full frame') : tr('局部放大', 'Detail');
+        const tools = $('toolsRow'),
+          actions = $('actions'),
+          opts = $('options');
+        tools.replaceChildren();
+        actions.replaceChildren();
+        opts.replaceChildren();
+        const choices = sel
+          ? [
+              ['edit', '修改区', 'Edit'],
+              ['lock', '保护区', 'Protect'],
+            ]
+          : [
+              ['slide', '拖动对比', 'Split'],
+              ['before', '原图', 'Before'],
+              ['after', '成片', 'After'],
+              ['diff', '像素差异', 'Difference'],
+              ['active', '修改范围', 'Allowed'],
+              ['protect', '保护区域', 'Protected'],
+            ];
+        for (const [key, z, e] of choices) {
+          const b = btn(
+            tools,
+            tr(z, e),
+            () => {
+              mode = key;
+              panning = false;
+              controls();
+              paint();
+            },
+            mode === key,
+            'm-' + key,
+          );
+          if (key === 'lock' || key === 'protect') b.className = 'danger';
+        }
+        if (sel) {
+          for (const [key, z, e] of [
+            ['ellipse', '椭圆', 'Ellipse'],
+            ['rect', '矩形', 'Rectangle'],
+            ['stroke', '画笔', 'Brush'],
+          ]) {
+            btn(
+              opts,
+              tr(z, e),
+              () => {
+                shape = key;
+                panning = false;
+                controls();
+              },
+              key === shape,
+              's-' + key,
+            );
+          }
+          if (shape === 'stroke') {
+            const label = el('label', opts),
+              value = el('span', label);
+            value.textContent = radius + ' px';
+            const r = el('input', label);
+            r.type = 'range';
+            r.min = 1;
+            r.max = Math.max(2, Math.min(512, Math.ceil(Math.max(w, h) / 6)));
+            r.value = radius;
+            r.oninput = () => {
+              radius = Number(r.value);
+              value.textContent = radius + ' px';
+            };
+          }
+          const scopeField = el('select', actions);
+          scopeField.setAttribute('aria-label', tr('操作范围', 'Scope'));
+          scopeField.add(new Option(tr('仅修改区', 'Local only'), 'local'));
+          scopeField.add(new Option(tr('全图调色', 'Global grade'), 'all'));
+          scopeField.value = scope;
+          scopeField.onchange = () => {
+            scope = scopeField.value;
+            paint();
+            controls();
+          };
+          const status = el('select', actions);
+          status.id = 'text';
+          status.setAttribute('aria-label', tr('文字检查', 'Text review'));
+          for (let [k, z, e] of [
+            ['unknown', '检查原图文字', 'Check visible text'],
+            ['none', '已确认无文字', 'No text visible'],
+            ['protected', '文字已覆盖保护', 'Text protected'],
+          ])
+            status.add(new Option(tr(z, e), k));
+          status.value = text;
+          status.onchange = () => {
+            text = status.value;
+            message('');
+          };
+          btn(
+            actions,
+            tr('撤销', 'Undo'),
+            () => {
+              if (strokes.length) redo.push(strokes.pop());
+              changed();
+            },
+            null,
+            'undo',
+          );
+          btn(
+            actions,
+            tr('重做', 'Redo'),
+            () => {
+              if (redo.length) strokes.push(redo.pop());
+              changed();
+            },
+            null,
+            'redo',
+          );
+          btn(actions, tr('导出选区', 'Export draft'), draft, null, 'download').className =
+            'primary';
+          $('help').textContent = tr(
+            '青绿标出可修改区域，橙红保护文字、镜框等细节。放大检查边界后，导出草稿交给 Codex 填写操作。',
+            'Use mint for edits and coral to protect text, frames and other details. Check edges at zoom, then export the draft for Codex to fill in.',
+          );
+          $('note').textContent = tr(
+            '坐标基于转正后的原图像素。保护区始终优先。刷新会清空未导出的笔画。',
+            'Coordinates refer to the upright original. Protection wins. Unsaved strokes are lost on reload.',
+          );
+        } else {
+          if (mode === 'slide') {
+            const label = el('label', opts);
+            label.textContent = tr('对比位置', 'Split');
+            const r = el('input', label);
+            r.id = 'range';
+            r.type = 'range';
+            r.min = 0;
+            r.max = 100;
+            r.value = percent;
+            r.oninput = () => {
+              percent = +r.value;
+              divider();
+            };
+          }
+          $('help').textContent =
+            mode === 'diff'
+              ? tr(
+                  '差异已放大。越亮代表变化越大，黑色表示未检测到变化。',
+                  'Differences are amplified. Lighter areas changed more. Black marks no visible difference.',
+                )
+              : tr(
+                  '拖动分界线，检查文字、轮廓和反光。统计基于原尺寸图像。',
+                  'Slide across the image and inspect lettering, contours and reflections. Counts use full-resolution pixels.',
+                );
+          $('note').textContent = tr(
+            '预览按屏幕尺寸缩放。极小差异可能被缩放隐藏。通过像素检查不能替代对原尺寸成片的目视复核。',
+            'Scaled previews can hide small differences. Inspect the full-size master in addition to the pixel checks.',
+          );
+          const caution = data.audit.warnings.length > 0;
+          message(
+            data.audit.ok
+              ? caution
+                ? tr('范围通过，需复核提示', 'Scope verified · review warnings')
+                : tr('范围检查通过', 'Scope verified')
+              : tr('检测到越界', 'Scope violation'),
+            !data.audit.ok || caution,
+          );
+          if (caution) {
+            const flags = [];
+            if (data.audit.highBoundary) flags.push(tr('检查蒙版接缝', 'Inspect mask seams'));
+            if (
+              data.audit.newWhite > data.audit.changed * 0.01 ||
+              data.audit.newBlack > data.audit.changed * 0.01
+            )
+              flags.push(tr('检查高光或阴影剪切', 'Inspect clipped channels'));
+            if (data.sdr) flags.push(tr('仅导出 SDR', 'SDR derivative only'));
+            if (data.audit.warnings.some((t) => t.startsWith('Step ')))
+              flags.push(tr('有步骤没有产生变化', 'One or more steps had no effect'));
+            if (flags.length)
+              $('note').textContent =
+                flags.join(' · ') + (cn ? '。' : '. ') + $('note').textContent;
+          }
+        }
+        stats();
+        divider();
+      }
+      function message(msg, warn = false) {
+        $('status').textContent = msg;
+        $('status').className = warn ? 'warn' : '';
+      }
+      function divider() {
+        const slide = mode === 'slide';
+        stage.className = panning ? 'pan' : slide ? 'slide' : '';
+        $('split').hidden = !slide || percent === 0 || percent === 100;
+        $('split').style.left = percent + '%';
+        $('before').style.clipPath = slide ? 'inset(0 ' + (100 - percent) + '% 0 0)' : 'none';
+        $('before').hidden = !slide && mode !== 'before' && !sel;
+        $('tags').hidden = !slide;
+        const [left, right] = $('tags').children;
+        left.textContent = tr('原图', 'Before');
+        right.textContent = tr('成片', 'After');
+        left.style.visibility = percent < 15 ? 'hidden' : 'visible';
+        right.style.visibility = percent > 85 ? 'hidden' : 'visible';
+      }
+      function resize() {
+        if (!box) return;
+        const vw = view.clientWidth,
+          vh = view.clientHeight,
+          scale = Math.min(vw / box.w, vh / box.h) * zoom;
+        const sw = box.w * scale,
+          sh = box.h * scale;
+        tx = restrict(tx, -Math.max(0, (sw - vw) / 2), Math.max(0, (sw - vw) / 2));
+        ty = restrict(ty, -Math.max(0, (sh - vh) / 2), Math.max(0, (sh - vh) / 2));
+        Object.assign(stage.style, {
+          width: sw + 'px',
+          height: sh + 'px',
+          left: (vw - sw) / 2 + tx + 'px',
+          top: (vh - sh) / 2 + ty + 'px',
+        });
+        stats();
+      }
+      function zoomTo(value) {
+        zoom = restrict(value, 1, 12);
+        resize();
+      }
+      function draw(mark) {
+        const a = mark.start,
+          b = mark.end;
+        ctx.beginPath();
+        if (mark.shape === 'ellipse')
+          ctx.ellipse(
+            (a.x + b.x) / 2,
+            (a.y + b.y) / 2,
+            Math.abs(a.x - b.x) / 2,
+            Math.abs(a.y - b.y) / 2,
+            0,
+            0,
+            2 * Math.PI,
+          );
+        if (mark.shape === 'rect') ctx.rect(a.x, a.y, b.x - a.x, b.y - a.y);
+        if (mark.shape === 'stroke') {
+          ctx.lineWidth = 2 * mark.radius;
+          ctx.lineCap = ctx.lineJoin = 'round';
+          ctx.moveTo(a.x, a.y);
+          for (const q of mark.points) ctx.lineTo(q.x, q.y);
+          if (mark.points.length === 1) {
+            ctx.arc(a.x, a.y, mark.radius, 0, Math.PI * 2);
+            ctx.fill();
+          } else ctx.stroke();
+        } else ctx.fill();
+      }
+      function paint() {
+        if (!box) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, box.w, box.h);
+        const id = ++epoch;
+        if (sel) {
+          ctx.scale(box.w / w, box.h / h);
+          const arr = active ? strokes.concat([active]) : strokes;
+          for (const [type, col] of [
+            ['edit', '#23d8ad'],
+            ['lock', '#ff664c'],
+          ]) {
+            ctx.fillStyle = ctx.strokeStyle = col;
+            if (type === 'edit' && scope === 'all') {
+              ctx.fillRect(0, 0, w, h);
+              continue;
+            }
+            for (const a of arr) if (a.mode === type) draw(a);
+          }
+        } else {
+          const panel = data.panels[which];
+          $('after').src = mode === 'diff' ? panel.diff : panel.after;
+          if (mode === 'active' || mode === 'protect') {
+            const im = new Image(),
+              c = mode === 'protect' ? [255, 93, 67] : [23, 218, 167];
+            im.onload = () => {
+              if (id !== epoch) return;
+              ctx.drawImage(im, 0, 0);
+              const p = ctx.getImageData(0, 0, box.w, box.h);
+              for (let i = 0; i < p.data.length; i += 4) {
+                p.data[i + 3] = p.data[i];
+                p.data.set(c, i);
+              }
+              ctx.putImageData(p, 0, 0);
+            };
+            im.src = panel[mode];
+          }
+        }
+      }
+      function show() {
+        const base = sel ? data : data.panels[which];
+        $('before').onload = () => {
+          box = { w: $('before').naturalWidth, h: $('before').naturalHeight };
+          canvas.width = box.w;
+          canvas.height = box.h;
+          stage.hidden = false;
+          zoom = 1;
+          tx = ty = 0;
+          resize();
+          paint();
+          divider();
+        };
+        $('before').src = base.before;
+        if (!sel) $('after').src = base.after;
+      }
+      function changed() {
+        active = null;
+        paint();
+        stats();
+        message('');
+      }
+      function locate(e) {
+        const r = stage.getBoundingClientRect();
+        return {
+          x: restrict(Math.round(((e.clientX - r.left) * w) / r.width), 0, w),
+          y: restrict(Math.round(((e.clientY - r.top) * h) / r.height), 0, h),
+        };
+      }
+      function update(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (panning) {
+          tx = drag.tx + e.clientX - drag.x;
+          ty = drag.ty + e.clientY - drag.y;
+          resize();
+          return;
+        }
+        if (!sel) {
+          if (mode !== 'slide') return;
+          const r = stage.getBoundingClientRect();
+          percent = restrict(((e.clientX - r.left) * 100) / r.width, 0, 100);
+          $('range').value = percent;
+          divider();
+          return;
+        }
+        const p = locate(e);
+        active.end = p;
+        const last = active.points.at(-1);
+        if (
+          active.shape === 'stroke' &&
+          active.points.length < 8192 &&
+          (p.x !== last.x || p.y !== last.y)
+        )
+          active.points.push(p);
+        paint();
+      }
+      stage.onpointerdown = (e) => {
+        if (drag || e.button !== 0) return;
+        stage.setPointerCapture(e.pointerId);
+        drag = { id: e.pointerId, tx, ty, x: e.clientX, y: e.clientY };
+        if (sel && !panning) {
+          const p = locate(e);
+          active = { mode, shape, start: p, end: p, points: [p], radius };
+        }
+        update(e);
+      };
+      stage.onpointermove = update;
+      stage.onpointerup = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        update(e);
+        drag = null;
+        if (active) {
+          const a = active.start,
+            b = active.end;
+          if (active.shape === 'stroke' || (a.x !== b.x && a.y !== b.y)) {
+            strokes.push(active);
+            redo = [];
+          }
+          changed();
+        }
+      };
+      stage.onpointercancel = () => {
+        drag = null;
+        active = null;
+        paint();
+      };
+      function shapeData(v) {
+        const a = v.start,
+          b = v.end,
+          dx = Math.abs(a.x - b.x),
+          dy = Math.abs(a.y - b.y);
+        if (v.shape === 'ellipse')
+          return { ellipse: [(a.x + b.x) / 2, (a.y + b.y) / 2, dx / 2, dy / 2] };
+        if (v.shape === 'rect') return { rect: [Math.min(a.x, b.x), Math.min(a.y, b.y), dx, dy] };
+        return { stroke: v.points.map((q) => [q.x, q.y]), radius: v.radius };
+      }
+      function draft() {
+        const recipe = {
+          version: 1,
+          source: src,
+          text,
+          scope: scope === 'all' ? 'all' : 'edit',
+          protect: [],
+          masks: {},
+          steps: [],
+        };
+        const edit = strokes.filter((m) => m.mode === 'edit').map(shapeData),
+          lock = strokes.filter((m) => m.mode === 'lock').map(shapeData);
+        if (edit.length > 512 || lock.length > 512)
+          return message(tr('笔画过多，请分区处理。', 'Too many strokes. Split the job.'), true);
+        if (scope !== 'all' && !edit.length)
+          return message(tr('请先标出修改区。', 'Mark an editable area first.'), true);
+        if (text === 'unknown' || (text === 'protected' && !lock.length))
+          return message(tr('检查文字并标出保护区。', 'Check text and add protection.'), true);
+        if (scope === 'all' && edit.length)
+          return message(
+            tr(
+              '全图模式请先撤销修改笔画，或切换为仅修改区。',
+              'Undo edit strokes or use local scope.',
+            ),
+            true,
+          );
+        if (edit.length) recipe.masks.edit = edit;
+        if (lock.length) {
+          recipe.masks.lock = lock;
+          recipe.protect.push('lock');
+        }
+        const link = document.createElement('a');
+        link.download = 'fufupho-draft.json';
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify(recipe, null, 2)], { type: 'application/json' }),
+        );
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 8000);
+        message(tr('选区草稿已生成', 'Draft ready'));
+      }
+      $('in').onclick = () => zoomTo(zoom * 1.45);
+      $('out').onclick = () => zoomTo(zoom / 1.45);
+      $('fit').onclick = () => zoomTo(1);
+      $('pan').onclick = () => {
+        panning = !panning;
+        controls();
+      };
+      $('lang').onclick = () => {
+        cn = !cn;
+        controls();
+      };
+      $('focus').onclick = () => {
+        which = 1 - which;
+        controls();
+        show();
+      };
+      window.addEventListener('resize', resize);
+      controls();
+      show();
+    </script>
+  </body>
+</html>

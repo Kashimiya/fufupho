@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "source": {
+    "width": 451,
+    "height": 300,
+    "sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb"
+  },
+  "text": "none",
+  "scope": "coat",
+  "masks": {
+    "coat": [
+      {
+        "ellipse": [
+          201,
+          142,
+          198,
+          148
+        ]
+      }
+    ],
+    "eyes": [
+      {
+        "ellipse": [
+          171,
+          116,
+          39,
+          34
+        ]
+      },
+      {
+        "ellipse": [
+          318,
+          137,
+          28,
+          32
+        ]
+      }
+    ]
+  },
+  "protect": [
+    "eyes"
+  ],
+  "steps": [
+    {
+      "op": "tone",
+      "ev": 0.32,
+      "warmth": -19,
+      "shadows": 10,
+      "contrast": 15,
+      "feather": 31
+    },
+    {
+      "op": "detail",
+      "radius": 2,
+      "amount": 0.39,
+      "range": 26,
+      "feather": 11
+    }
+  ]
+}

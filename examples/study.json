@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "jobs": [
+    {
+      "input": "fixtures/coffee.png",
+      "recipe": "coffee.json"
+    },
+    {
+      "input": "fixtures/chelsea.png",
+      "recipe": "chelsea.json"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "fufupho",
+  "version": "0.1.0",
+  "description": "Local, mask-constrained photo retouching and pixel verification for Codex",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kashimiya/fufupho.git",
+    "directory": "skills/fufupho"
+  },
+  "dependencies": {
+    "sharp": "0.35.6"
+  }
+}

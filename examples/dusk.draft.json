@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "scope": "all",
+  "text": "review",
+  "steps": [
+    {
+      "op": "tone",
+      "highlights": -16,
+      "shadows": 9,
+      "vibrance": 6,
+      "warmth": 8
+    },
+    {
+      "op": "curve",
+      "blue": [
+        [
+          0,
+          3
+        ],
+        [
+          64,
+          68
+        ],
+        [
+          175,
+          174
+        ],
+        [
+          255,
+          249
+        ]
+      ],
+      "opacity": 0.7
+    }
+  ]
+}
