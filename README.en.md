@@ -42,7 +42,7 @@ node skills/fufupho/scripts/fufupho.cjs doctor
 node skills/fufupho/scripts/fufupho.cjs batch examples/study.json --out work/first-look --layers
 ```
 
-Open `work/first-look/002/proof.html` locally. Switch languages, compare before and after, zoom in and inspect changed or protected areas. Choose a fresh output directory for each run. On Windows, use `npm.cmd` if PowerShell restricts npm scripts.
+Open `work/first-look/review.html` locally. Switch frames or languages, compare before and after, zoom in and inspect changed or protected areas. Each numbered folder also has a standalone `proof.html`. Choose a fresh output directory for each run. On Windows, use `npm.cmd` if PowerShell restricts npm scripts.
 
 ## Workflow
 

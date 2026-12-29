@@ -19,7 +19,7 @@ const {
 } = require('./lib/common.cjs');
 const { sharp, decode, encode, describe, MAX_PIXELS } = require('./lib/image.cjs');
 const { validate, render, audit, summary, operators } = require('./lib/engine.cjs');
-const { proof, selection, maskFiles, sourceInfo } = require('./lib/proof.cjs');
+const { proof, selection, maskFiles, sourceInfo, gallery } = require('./lib/proof.cjs');
 const version = require('../package.json').version;
 const help = [
   'doctor',
@@ -195,15 +195,23 @@ async function batch(manifest, opts) {
     'Use a version 1 manifest with 1..500 explicit jobs',
   );
   const root = path.dirname(path.resolve(manifest));
+  // Validate the manifest structure before writing. Resolve every input
+  // independently so an unavailable file does not hide the remaining jobs.
   const jobs = data.jobs.map((item) => {
     fields(item, ['input', 'recipe'], 'job');
-    return [asset(root, item.input), asset(root, item.recipe)];
+    check(
+      typeof item.input === 'string' && typeof item.recipe === 'string',
+      'Each job needs input and recipe paths',
+    );
+    return item;
   });
   const out = outputDir(opts.dir);
   const results = [];
-  for (const [idx, [file, recipe]] of jobs.entries()) {
+  for (const [idx, item] of jobs.entries()) {
     const name = String(idx + 1).padStart(3, '0');
     try {
+      const file = asset(root, item.input),
+        recipe = asset(root, item.recipe);
       const result = await job(file, recipe, path.join(out, name), {
         ...opts,
         op: 'apply',
@@ -221,7 +229,12 @@ async function batch(manifest, opts) {
     }
   }
   json(out, 'batch.json', { version, results: results.map(({ detail, ...r }) => r) });
-  return { ok: results.every((r) => r.ok), results };
+  if (!opts.noProof) gallery(results, out);
+  return {
+    ok: results.every((r) => r.ok),
+    review: opts.noProof ? null : path.join(opts.dir, 'review.html'),
+    results,
+  };
 }
 
 async function main(argv) {

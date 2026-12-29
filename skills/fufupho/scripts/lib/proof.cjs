@@ -113,4 +113,15 @@ async function maskFiles(zones, frame, dir) {
   save(dir, 'protected.png', await maskPng(zones.protect, w, h));
 }
 
-module.exports = { selection, proof, preview, maskFiles, sourceInfo };
+function gallery(results, dir) {
+  const html = fs.readFileSync(path.resolve(__dirname, '../../assets/gallery.html'), 'utf8');
+  const token = /\/\*FUFUPHO_BATCH\*\/\s*null/;
+  if (!token.test(html)) throw new Error('Missing batch data slot');
+  const rows = results.map((r) => ({ ok: r.ok, caution: !!r.audit?.warnings?.length }));
+  save(
+    dir,
+    'review.html',
+    html.replace(token, () => JSON.stringify(rows)),
+  );
+}
+module.exports = { selection, proof, preview, maskFiles, sourceInfo, gallery };

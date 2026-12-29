@@ -247,3 +247,48 @@ test('unknown and duplicated flags, unchanged edits and mismatched colour profil
   fs.writeFileSync(p('untagged.png'), await encode(f));
   await assert.rejects(cli.main(['verify', src, p('same.json'), p('untagged.png')]), /ICC/);
 });
+
+test('the gallery indexes missing inputs without leaking paths, and still renders valid jobs', async (t) => {
+  const p = tmp(t);
+  fs.copyFileSync(fixture('coffee'), p('coffee.png'));
+  fs.copyFileSync(example('coffee'), p('clean.json'));
+  json(p('jobs.json'), {
+    version: 1,
+    jobs: [
+      { input: 'sensitive-input.png', recipe: 'clean.json' },
+      { input: 'coffee.png', recipe: 'clean.json' },
+    ],
+  });
+  const run = await cli.main(['batch', p('jobs.json'), '--out', p('out')]);
+  assert.equal(run.ok, false);
+  assert.equal(run.results[0].ok, false);
+  assert.equal(run.results[1].ok, true);
+  assert.equal(run.review, p('out', 'review.html'));
+  for (const name of ['review.html', 'batch.json']) {
+    const content = fs.readFileSync(p('out', name), 'utf8');
+    assert.ok(!content.includes('sensitive-input'));
+    assert.ok(!content.includes(p()));
+  }
+  assert.ok(fs.existsSync(p('out', '002', 'proof.html')));
+});
+
+test('RGBA layer export stores separate visible and hidden versions without double alpha', async (t) => {
+  const p = tmp(t);
+  const f = synthetic(67, 59, 16, 4);
+  fs.writeFileSync(p('input.png'), await encode(f));
+  json(p('recipe.json'), basePlan(f, [{ op: 'tone', ev: 0.26 }]));
+  const r = await cli.main([
+    'apply',
+    p('input.png'),
+    p('recipe.json'),
+    '--out',
+    p('out'),
+    '--layers',
+    '--no-proof',
+  ]);
+  const files = archiveEntries(p('out', 'layers.ora'));
+  assert.match(files['stack.xml'].toString(), /name="Source".*visibility="hidden"/);
+  assert.deepEqual(files['data/retouch.png'], fs.readFileSync(r.master));
+  const base = await decode(files['data/base.png']);
+  assert.deepEqual(base.pixels, f.pixels);
+});

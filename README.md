@@ -44,7 +44,7 @@ node skills/fufupho/scripts/fufupho.cjs doctor
 node skills/fufupho/scripts/fufupho.cjs batch examples/study.json --out work/first-look --layers
 ```
 
-打开 `work/first-look/002/proof.html` 就能拖动对比、查看局部差异、切换修改区和保护区。重复运行时换一个输出目录。Windows PowerShell 如阻止 npm 的脚本包装器，可改用 `npm.cmd`。
+打开 `work/first-look/review.html` 就能切换照片、拖动对比、查看局部差异和保护区。单张对比页 `002/proof.html` 也可以独立打开。重复运行时换一个输出目录。Windows PowerShell 如阻止 npm 的脚本包装器，可改用 `npm.cmd`。
 
 ![fufupho 离线验收页](docs/media/studio.webp)
 

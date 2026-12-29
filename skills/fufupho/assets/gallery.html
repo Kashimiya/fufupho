@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'self' file:"
+    />
+    <title>fufupho</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        background: #101918;
+        color: #fbf6e7;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+        color-scheme: dark;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 10px 3vw;
+        background: #1d2b28;
+        border-bottom: 1px solid #354542;
+        justify-content: space-between;
+      }
+      button,
+      select,
+      a {
+        color: #f4f7ee;
+        background: #12211f;
+        border: 1px solid #4d6058;
+        border-radius: 7px;
+        padding: 7px 13px;
+        font: inherit;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button:hover,
+      select:hover,
+      a:hover {
+        border-color: #91d9b6;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      #file {
+        color: #14261e;
+        background: #a7e5ca;
+      }
+      #stats {
+        color: #bed2c9;
+        font-size: 13px;
+      }
+      #lang {
+        background: transparent;
+      }
+      #missing {
+        align-self: center;
+        max-width: 500px;
+        margin: auto;
+        padding: 16px;
+        line-height: 1.9;
+      }
+      iframe {
+        border: 0;
+        width: 100%;
+        flex: 1;
+      }
+      @media (max-width: 770px) {
+        header,
+        .row {
+          gap: 5px;
+        }
+        header {
+          padding: 7px 10px;
+        }
+        button,
+        select,
+        a {
+          padding: 5px 8px;
+        }
+        #stats {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row"><b id="caption"></b><span id="stats"></span></div>
+      <div class="row">
+        <button id="prev" aria-label="Previous">←</button
+        ><select id="picker" aria-label="Select job"></select
+        ><button id="next" aria-label="Next">→</button>
+        <a id="open" target="_blank" rel="noopener"></a
+        ><a id="file" target="_blank" rel="noopener"></a><button id="lang"></button>
+      </div>
+    </header>
+    <iframe id="review" title="fufupho" sandbox="allow-scripts"></iframe>
+    <p id="missing" role="status" hidden></p>
+    <script>
+      const results = /*FUFUPHO_BATCH*/ null;
+      let cn = !navigator.language.toLowerCase().startsWith('en'),
+        index = 0;
+      const el = (id) => document.getElementById(id),
+        text = (a, b) => (cn ? a : b);
+      const picker = el('picker'),
+        review = el('review');
+      function show(i) {
+        index = Math.max(0, Math.min(results.length - 1, i));
+        picker.selectedIndex = index;
+        const job = results[index],
+          id = String(index + 1).padStart(3, '0');
+        el('prev').disabled = index === 0;
+        el('next').disabled = index === results.length - 1;
+        review.hidden = el('open').hidden = el('file').hidden = !job.ok;
+        el('missing').hidden = job.ok;
+        if (job.ok) {
+          review.src = id + '/proof.html' + (cn ? '#zh' : '#en');
+          el('open').href = id + '/proof.html';
+          el('file').href = id + '/master.png';
+        } else {
+          review.removeAttribute('src');
+          el('open').removeAttribute('href');
+          el('file').removeAttribute('href');
+        }
+      }
+      function labels() {
+        document.documentElement.lang = cn ? 'zh-CN' : 'en';
+        el('lang').textContent = cn ? 'English' : '中文';
+        document.title = 'fufupho · ' + text('组照验收', 'Batch review');
+        el('caption').textContent = document.title;
+        const done = results.filter((j) => j.ok).length,
+          warnings = results.filter((j) => j.caution).length;
+        el('stats').textContent =
+          done +
+          ' / ' +
+          results.length +
+          text(' 已完成', ' ready') +
+          ' · ' +
+          warnings +
+          text(' 项提示', ' with warnings');
+        el('open').textContent = text('单张对比', 'Open proof');
+        el('file').textContent = text('原尺寸 PNG', 'Full PNG');
+        el('missing').textContent = text(
+          '此项未导出成片。请按序号核对批处理日志，修正后单独重试。',
+          'No master was released. Check this job number in the batch log and retry it separately.',
+        );
+        picker.replaceChildren();
+        results.forEach((r, i) => {
+          const label =
+            String(i + 1).padStart(3, '0') +
+            ' · ' +
+            (!r.ok
+              ? text('未完成', 'Failed')
+              : r.caution
+                ? text('有提示', 'Check')
+                : text('通过', 'Passed'));
+          picker.add(new Option(label, String(i)));
+        });
+        picker.selectedIndex = index;
+      }
+      picker.onchange = () => show(picker.selectedIndex);
+      el('prev').onclick = () => show(index - 1);
+      el('next').onclick = () => show(index + 1);
+      el('lang').onclick = () => {
+        cn = !cn;
+        labels();
+        show(index);
+      };
+      labels();
+      show(0);
+    </script>
+  </body>
+</html>

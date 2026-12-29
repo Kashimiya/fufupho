@@ -12,6 +12,10 @@ Use absolute user paths. Use a separate, uniquely named job directory. Do not pu
 - Detected gain-map JPEGs require explicit `--sdr` consent for an SDR proof/master. Preserve the HDR original separately. This release does not recreate HDR gain maps, and gain-map detection depends on the decoder. If HDR delivery is required, use a verified HDR-aware pipeline. Never claim a flattened image still carries the camera's HDR rendering.
 - Masks use upright coordinates. Review against a native crop, particularly when the effect is smaller than a preview pixel. `proof.html` is scaled for browsing and may hide tiny differences. `editable.png` and `protected.png` contain full-resolution coverage. New clips and high boundary changes are diagnostics, not automatic quality scores.
 
+## Reviewing a series
+
+For a batch, open the local `review.html` next to the numbered output directories. Keep these together when moving the gallery. Each `proof.html` can be opened separately. `--no-proof` omits both the proofs and the gallery.
+
 ## Optional layer editor
 
 `--layers` writes a self-contained OpenRaster `layers.ora` with the base, a retouch layer and a merged lossless view. The RGB retouch layer contains changed pixels on transparent surroundings. RGBA files use mutually exclusive full layers to avoid double-compositing alpha. Toggle the retouch layer for RGB. For RGBA switch one layer off and the other on. Some editors change colour profiles or precision on import. Keep the verified PNG as master.

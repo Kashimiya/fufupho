@@ -870,6 +870,15 @@
         show();
       };
       window.addEventListener('resize', resize);
+      if (!sel && window.top !== window.self) {
+        $('lang').hidden = true;
+        const syncLanguage = () => {
+          cn = location.hash !== '#en';
+          controls();
+        };
+        window.addEventListener('hashchange', syncLanguage);
+        syncLanguage();
+      }
       controls();
       show();
     </script>

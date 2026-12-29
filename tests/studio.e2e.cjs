@@ -79,6 +79,31 @@ const os = require('node:os');
     await page.setViewportSize({ width: 390, height: 810 });
     await page.screenshot({ path: p('mobile.png') });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const jobs = await cli.main([
+      'batch',
+      path.resolve(__dirname, '../examples/study.json'),
+      '--out',
+      p('series'),
+    ]);
+    await page.setViewportSize({ width: 1240, height: 890 });
+    await page.goto(pathToFileURL(jobs.review).href);
+    const pane = page.frameLocator('#review');
+    await pane.locator('#stage').waitFor({ state: 'visible', timeout: 5000 });
+    assert.match(await pane.locator('#size').textContent(), /600 × 400/);
+    await page.click('#next');
+    await pane.getByText(/451 × 300/).waitFor({ timeout: 5000 });
+    await pane.locator('#m-protect').click({ timeout: 5000 });
+    assert.equal(await page.locator('#file').getAttribute('href'), '002/master.png');
+    await page.click('#lang');
+    await pane.getByRole('button', { name: 'Before', exact: true }).waitFor({ timeout: 5000 });
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.equal(await pane.locator('html').getAttribute('lang'), 'en');
+    await page.click('#lang');
+    await pane
+      .getByText('原图', { exact: true })
+      .first()
+      .waitFor({ state: 'attached', timeout: 5000 });
+    await page.screenshot({ path: p('gallery.png') });
     assert.deepEqual(errors, []);
     console.log(
       'Studio passed: draft, projection, mask locks, render, proof, zoom, offline, mobile.',
